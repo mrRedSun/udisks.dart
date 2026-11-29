@@ -420,6 +420,7 @@ class UDisksBlockDevice {
   /// Formats the device with a file system, partition table or other well-known content.
   Future<void> format(
     String type, {
+    String? label,
     bool takeOwnership = false,
     dynamic encryptPassphrase,
     UDisksFormatEraseMethod? erase,
@@ -434,6 +435,9 @@ class UDisksBlockDevice {
     var options = <String, DBusValue>{};
     if (authNoUserInteraction) {
       options['auth.no_user_interaction'] = DBusBoolean(true);
+    }
+    if (label != null) {
+      options['label'] = DBusString(label);
     }
     if (takeOwnership) {
       options['take-ownership'] = DBusBoolean(true);
