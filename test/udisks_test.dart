@@ -181,6 +181,7 @@ class MockUDisksBlockDevice extends DBusObject {
   bool? formatNoDiscard;
   List<UDisksConfigurationItem>? formatConfigItems;
   bool? formatTearDown;
+  String? formatLabel;
 
   bool rescanned = false;
 
@@ -325,6 +326,9 @@ class MockUDisksBlockDevice extends DBusObject {
         }
         if (options.containsKey('tear-down')) {
           formatTearDown = (options['tear-down'] as DBusBoolean).value;
+        }
+        if (options.containsKey('label')) {
+          formatLabel = (options['label'] as DBusString).value;
         }
         return DBusMethodSuccessResponse([]);
       case 'Rescan':
@@ -1051,6 +1055,7 @@ void main() {
     var blockDevice = client.blockDevices[0];
     expect(d.formatType, isNull);
     await blockDevice.format('format',
+        label: 'LABEL',
         takeOwnership: true,
         encryptPassphrase: 'passphrase',
         erase: UDisksFormatEraseMethod.zero,
@@ -1078,6 +1083,7 @@ void main() {
           UDisksConfigurationItem('type2', {})
         ]));
     expect(d.formatTearDown, isTrue);
+    expect(d.formatLabel, equals('LABEL'));
   });
 
   test('block device format binary passphrase', () async {
